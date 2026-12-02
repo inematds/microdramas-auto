@@ -1,0 +1,11 @@
+[Unit]
+Description=microdramas-auto: um ciclo em cada série (AL4/AL5)
+
+[Service]
+Type=oneshot
+WorkingDirectory=@KIT@
+Environment=PATH=@KIT@/.venv/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=@KIT@/deploy/ciclo-todas.sh
+TimeoutStartSec=3h
+MemoryMax=2G
+Nice=10

@@ -1,0 +1,7 @@
+[Unit]
+Description=microdramas-auto: resumo do dia (alertas guardados pelos filtros)
+
+[Service]
+Type=oneshot
+WorkingDirectory=@KIT@
+ExecStart=/bin/bash -c 'for s in series/*/biblia.json; do [ -e "$s" ] && @KIT@/.venv/bin/python microauto.py resumo "$(basename "$(dirname "$s")")"; done'

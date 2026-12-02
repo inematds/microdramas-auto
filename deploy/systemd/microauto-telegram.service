@@ -1,0 +1,9 @@
+[Unit]
+Description=microdramas-auto: lê os seus comandos do Telegram
+
+[Service]
+Type=oneshot
+WorkingDirectory=@KIT@
+Environment=PATH=@KIT@/.venv/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=@KIT@/.venv/bin/python microauto.py telegram
+TimeoutStartSec=120

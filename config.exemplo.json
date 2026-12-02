@@ -1,0 +1,7 @@
+{
+ "_leia": "Copie para config.json e mude só o que quiser; o resto vem do padrão em auto/base.py.",
+ "al4": {"versoes_por_plano": 2, "confianca_minima": 0.6},
+ "tetos": {"creditos_kling_dia": 0, "episodios_dia": 1},
+ "al5": {"publicar": "bash /caminho/do/seu-uploader.sh", "medir": "bash /caminho/do/seu-medidor.sh", "medir_depois_h": 24},
+ "alertas": {"severidade_minima": "aviso", "silencio": [23, 7], "max_por_dia": 5, "retencao_queda": 0.25}
+}

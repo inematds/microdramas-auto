@@ -1,0 +1,9 @@
+[Unit]
+Description=microdramas-auto: comandos do Telegram a cada minuto
+
+[Timer]
+OnCalendar=*:*:00
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target
