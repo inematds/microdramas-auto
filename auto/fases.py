@@ -334,11 +334,14 @@ def executar(fase, ctx, tentativas=None):
     tentativas = tentativas or ctx.cfg['al4']['tentativas_por_fase']
     erros = []
     for t in range(1, tentativas + 1):
-        if isinstance(fase, Roteiro):
-            fase.rodar(ctx, erros_anteriores=erros)
-        else:
-            fase.rodar(ctx)
-        erros = fase.testar(ctx)
+        try:
+            if isinstance(fase, Roteiro):
+                fase.rodar(ctx, erros_anteriores=erros)
+            else:
+                fase.rodar(ctx)
+            erros = fase.testar(ctx)
+        except Exception as e:                # serviço fora do ar vira falha da fase (alerta), não queda do ciclo
+            erros = [f'{type(e).__name__}: {str(e)[:200]}']
         registrar(ctx.sid, 'fase', fase=fase.nome, ep=ctx.ep, tentativa=t, erros=erros[:5])
         if not erros:
             return True

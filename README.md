@@ -90,13 +90,13 @@ Legenda: 🧠 você · 💬 você + chat · ⚙️ o kit sozinho (timer) · 📱
 Python 3.10+ (só biblioteca padrão no núcleo), ffmpeg, edge-tts, Claude Code. Linux.
 
 ```bash
-python3 -m pytest tests -q        # 34 testes: fases, verificador, crítico, AL4, AL5, alertas, Telegram,
+python3 -m pytest tests -q        # 35 testes: fases, verificador, crítico, AL4, AL5, alertas, Telegram,
                                   # e câmera + montagem com o ffmpeg de verdade. Sem rede, sem placa, sem crédito.
 ```
 
 **Ensaio real (03/12/2026):** um episódio inteiro no estilo animado, da sala de ideias à montagem, com Claude Code, Agnes e edge-tts → 13 planos, 86 s, 26 imagens, 3 clipes animados, 0 crédito. Geração em 14 min, escolha em 2 min e meio, montagem em 47 s (numa máquina mais forte que uma VPS comum). O crítico deixou 3 planos para conferência humana. Limites vistos: uma cena do passado mostrou a personagem com a idade atual e duas cenas herdaram o fundo liso do retrato.
 
-Os testes trocam a LLM, a imagem, a voz, a publicação, a medição e o Telegram por falsos. A instalação rodou numa VPS Ubuntu 24.04 já em uso, como root, em 1 min 34 s (03/12/2026). Ainda não rodado por nós: um episódio gerado dentro da VPS, a instalação numa VPS zerada com usuário comum e os timers ligados por dias.
+Os testes trocam a LLM, a imagem, a voz, a publicação, a medição e o Telegram por falsos. A instalação rodou numa VPS Ubuntu 24.04 já em uso, como root, em 1 min 34 s (03/12/2026). Ainda não rodado por nós: o ciclo automático de ponta a ponta com a aprovação pelo Telegram de verdade (o episódio saiu fase por fase, à mão), um episódio gerado dentro da VPS, a instalação numa VPS zerada com usuário comum e os timers ligados por dias.
 
 ## Origem
 

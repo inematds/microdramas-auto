@@ -160,3 +160,14 @@ def test_telegram_so_obedece_o_seu_chat(f, monkeypatch):
     assert e['episodios']['1']['status'] == 'nota'            # o estranho (99) não aprovou
     assert 'p02' in e['episodios']['1']['notas'] and any('esperando você: 1' in r for r in respostas)
     assert base.ler(base.SERIES / '.telegram-offset.json')['offset'] == 4
+
+
+def test_servico_fora_do_ar_vira_alerta_e_nao_derruba_o_ciclo(f, monkeypatch):
+    """Ensaio real 03/12/2026: o 403 da voz saía como exceção crua, sem alerta e sem contar falha."""
+    from auto import provedores as pv
+    sid = serie_aprovada()
+    def cai(*a, **k):
+        raise RuntimeError('edge-tts falhou: 403')
+    monkeypatch.setitem(pv.P, 'voz', cai)
+    assert al4.ciclo(sid, DIA) == 'falhou ep 1'
+    assert base.estado(sid)['falhas_seguidas'] == 1 and any('403' in t for t in f.enviados)
