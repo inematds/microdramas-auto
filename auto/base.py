@@ -7,6 +7,9 @@ import json, os, subprocess, threading, time
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
+_venv = str(RAIZ / '.venv' / 'bin')           # o edge-tts do kit vale mesmo rodando fora dos timers
+if os.path.isdir(_venv) and _venv not in os.environ.get('PATH', '').split(':'):
+    os.environ['PATH'] = _venv + ':' + os.environ.get('PATH', '')
 SERIES = Path(os.environ.get('MICROAUTO_SERIES', RAIZ / 'series'))
 _trava = threading.RLock()
 

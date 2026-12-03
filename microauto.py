@@ -33,7 +33,7 @@ def checar():
         ('python3 ≥ 3.10', sys.version_info >= (3, 10)),
         ('ffmpeg', bool(shutil.which('ffmpeg'))),
         ('ffprobe', bool(shutil.which('ffprobe'))),
-        ('claude (Claude Code logado)', bool(shutil.which(base.config()['llm']['comando']))),
+        ('claude instalado (o login você faz uma vez: rode claude)', bool(shutil.which(base.config()['llm']['comando']))),
         ('edge-tts (voz)', bool(shutil.which(base.config()['provedores']['voz']))),
         ('AGNES_API_KEY no .env', bool(os.environ.get('AGNES_API_KEY'))),
         ('Telegram (token e chat no .env)', bool(os.environ.get('MICROAUTO_TELEGRAM_TOKEN')
