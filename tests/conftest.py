@@ -1,7 +1,8 @@
 """Tudo falso: LLM, imagem, vídeo, voz, câmera, montagem, publicação, métricas e Telegram.
 Nenhum teste usa rede, placa de vídeo, crédito ou ffmpeg."""
-import json, sys
+import json, sys, time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -81,6 +82,9 @@ def f(tmp_path, monkeypatch):
     monkeypatch.setitem(alertas.ENVIO, 'fn', lambda texto: fk.enviados.append(texto) or True)
     monkeypatch.setitem(al5.PUBLICAR, 'fn', lambda mp4, titulo: (fk.publicar_ok, 'id-123' if fk.publicar_ok else 'recusado'))
     monkeypatch.setitem(al5.MEDIR, 'fn', lambda ep, info: fk.metricas.get(ep))
+    # relógio dos alertas parado às 14h: de noite (silêncio 23–7) os testes falhavam e paravam o install.sh
+    dia = time.mktime((2026, 12, 3, 14, 0, 0, 0, 0, -1))
+    monkeypatch.setattr(alertas, 'time', SimpleNamespace(time=lambda: dia, strftime=time.strftime, localtime=time.localtime))
     fk.tmp = tmp_path
     return fk
 

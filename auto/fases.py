@@ -89,8 +89,8 @@ class Elenco:
         for p in ctx.elenco():
             f = fichas / f'{p["id"]}.png'
             if not f.exists():
-                pv.P['imagem'](f, f'Character reference portrait, front view, neutral background. '
-                                  f'{p["aparencia_en"]}. Style: {ctx.estilo["visual"]}.')
+                pv.P['imagem'](f, f'{ctx.estilo["visual_en"]}. Character reference portrait, front view, neutral '
+                                  f'background. {p["aparencia_en"]}.')
 
     def testar(self, ctx):
         erros = []
@@ -201,7 +201,7 @@ class Geracao:
             for v in range(1, n + 1):
                 img = d / f'img-{v}.png'
                 if not img.exists():
-                    pv.P['imagem'](img, f'{p["prompt_en"]} Characters: {aparencia}. Style: {ctx.estilo["visual"]}. '
+                    pv.P['imagem'](img, f'{ctx.estilo["visual_en"]}. {p["prompt_en"]} Characters: {aparencia}. '
                                         f'Vertical 9:16, no text.', refs=refs)
             for i, f in enumerate(p.get('falas', [])):
                 wav = d / f'voz-{i}.wav'

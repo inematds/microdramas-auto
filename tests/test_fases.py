@@ -122,3 +122,18 @@ def test_cada_personagem_tem_voz_unica():
     ids = [p['voz_id'] for p in lista]
     assert len(set(ids)) == len(ids)
     assert ids[0] == 'pt-BR-FranciscaNeural|+0Hz' and ids[3] == 'pt-BR-FranciscaNeural|-12Hz'
+
+
+def test_voz_com_403_diz_para_atualizar(tmp_path, monkeypatch):
+    """Ensaio real 03/12/2026: edge-tts antigo leva 403 e derrubava a fase sem dizer por quê."""
+    import subprocess, pytest
+    from auto import provedores as pv
+    monkeypatch.setattr(pv.subprocess, 'run', lambda *a, **k: subprocess.CompletedProcess(a, 1, '', 'x\nErro: 403, Invalid'))
+    with pytest.raises(RuntimeError, match='pip install -U edge-tts'):
+        pv.voz(tmp_path / 'v.wav', 'oi', 'pt-BR-AntonioNeural|+0Hz')
+
+
+def test_estilo_vai_em_ingles_para_a_imagem():
+    """Ensaio real: estilo em português no fim do pedido → um personagem saiu foto, os outros desenho."""
+    from auto.estilos import ESTILOS
+    assert all(e.get('visual_en', '').isascii() and e['visual_en'] for e in ESTILOS.values())

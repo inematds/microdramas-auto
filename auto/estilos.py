@@ -12,6 +12,7 @@ ESTILOS = {
     'ilustrado': {
         'nome': 'Ilustrado com câmera',
         'visual': 'ilustração digital de novela, traço limpo, cores fortes, luz de cinema',
+        'visual_en': 'digital illustration, graphic novel look, clean line art, strong colors, cinematic light, not a photograph',
         'imagem': 'agnes',
         'video': None,
         'custo_ep': 'zero (Agnes grátis com chave própria)',
@@ -20,6 +21,7 @@ ESTILOS = {
     'animado': {
         'nome': 'Animação nos momentos-chave',
         'visual': 'animação 2D/3D estilizada, expressões exageradas, cores vivas',
+        'visual_en': 'stylized 3D animated film character design, expressive faces, vivid colors, not a photograph',
         'imagem': 'agnes',
         'video': 'agnes',
         'custo_ep': 'zero (Agnes vídeo grátis); fila mais lenta',
@@ -28,6 +30,7 @@ ESTILOS = {
     'realista': {
         'nome': 'Vídeo realista nos momentos-chave',
         'visual': 'fotografia cinematográfica realista, lente 35 mm, pele e luz naturais',
+        'visual_en': 'realistic cinematic photograph, 35mm lens, natural skin and light',
         'imagem': 'agnes',
         'video': 'kling',
         'custo_ep': 'Kling: ~30 créditos por clipe de 5 s sem som (720p); teto diário no config',

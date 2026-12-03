@@ -171,8 +171,17 @@ def voz(dest, texto, voz_id, tom=None):
     if altura and altura != '+0Hz' and not any(x.startswith('--pitch') for x in ajuste):
         ajuste = ajuste + [f'--pitch={altura}']
     mp3 = Path(str(dest) + '.mp3')
-    subprocess.run([config()['provedores']['voz'], '--voice', voz_id, *ajuste, '--text', texto,
-                    '--write-media', str(mp3)], check=True, capture_output=True, timeout=180)
+    cmd = [config()['provedores']['voz'], '--voice', voz_id, *ajuste, '--text', texto, '--write-media', str(mp3)]
+    for t in range(1, 4):
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+        if r.returncode == 0 and mp3.exists() and mp3.stat().st_size:
+            break
+        if t == 3 or '403' in r.stderr:            # 403 = cliente velho (medido: 7.2.8 falha, 7.4.2 funciona)
+            mp3.unlink(missing_ok=True)
+            motivo = (r.stderr.strip().splitlines() or ['sem mensagem'])[-1][:160]
+            dica = ' Atualize: .venv/bin/pip install -U edge-tts' if '403' in r.stderr else ''
+            raise RuntimeError(f'edge-tts falhou: {motivo}.{dica}')
+        time.sleep(4 * t)
     ffmpeg('-i', mp3, '-ar', '44100', '-ac', '1', dest)
     mp3.unlink(missing_ok=True)
     return dest
