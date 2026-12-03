@@ -12,8 +12,9 @@ a montagem do ffmpeg. A VPS só orquestra, monta e guarda.
 | Disco | 40 GB | 80 GB (cada episódio deixa ~150–300 MB de versões) |
 | Sistema | Ubuntu 22.04 ou 24.04, Debian 12 | o mesmo |
 
-Testado por nós: os testes e a montagem rodam em Linux; a instalação completa numa VPS nova **ainda não
-foi feita por nós**. Se algo falhar, a linha vai no `FALHAS.md`.
+Testado por nós em 03/12/2026: `install.sh` numa VPS Ubuntu 24.04 já em uso, como root, em 1 min 34 s, com os
+34 testes passando e nenhum serviço reiniciado. **Ainda não feito por nós:** VPS zerada com usuário comum, um episódio
+gerado dentro da VPS e os timers ligados por dias. Se algo falhar, a linha vai no `FALHAS.md`.
 
 ## Passo a passo
 
