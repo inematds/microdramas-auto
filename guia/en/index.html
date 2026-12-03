@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<!--
+  Guide (EN) of the microdramas-auto kit. Source: ../index.html (PT). Números: seção #prova (medições de 30/11 e 02/12/2026).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>microdramas-auto: install the soap-opera studio on your VPS, it makes one episode a day and you approve it on your phone</title>
+<meta name="description" content="Free INEMA kit. It installs, on a VPS with no graphics card, a short-soap-opera studio that writes, generates and assembles each episode on its own and stops to wait for your approval on Telegram (AL4); then it publishes, measures and adjusts with brakes (AL5).">
+<meta property="og:title" content="microdramas-auto: a short soap opera every day, on your VPS">
+<meta property="og:description" content="Install the studio on your VPS. It makes one episode a day. You approve it on your phone. Free kit on inema.club, straight on the internet.">
+<meta property="og:image" content="https://inematds.github.io/microdramas-auto/guia/assets/banner-en.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/microdramas-auto/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/microdramas-auto/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/microdramas-auto/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206;      /* amarelo como preenchimento + letra sobre ele */
+    --amb-t:#FACC15;                      /* amarelo como letra: só no escuro */
+    --link:#FACC15; --foco:#FACC15;
+    --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo: só a marca e o idioma */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO: o teste dos 5 segundos acontece aqui */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center;padding-top:40px;padding-bottom:56px}
+  .hero h1{letter-spacing:-.03em}
+  .nome{display:inline-block;font:800 .9375rem/1.2 Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px}
+  body.light .nome{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .25em}
+  .manchete{display:block;font-size:clamp(2.3rem,5.2vw,3.6rem);font-weight:800;line-height:1.04}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.09rem,1.5vw,1.22rem);line-height:1.55;margin-top:18px;max-width:33em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem;color:var(--txt)}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em;color:var(--txt)}
+
+  /* caixa de imagem que ainda não existe */
+  .ph{margin:0;border:1.5px dashed var(--dash);border-radius:16px;background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(127,127,150,.07) 14px 28px),var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px;color:var(--mut)}
+  .ph svg{width:26px;height:26px}
+  .ph b{font:600 .8125rem/1.35 Sora,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--txt)}
+  .ph span{font-size:.9rem;line-height:1.4;max-width:26em}
+  .antesdepois{padding:0;aspect-ratio:4/3;position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:0;overflow:hidden}
+  .antesdepois .lado{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:16px;text-align:left}
+  .antesdepois .lado + .lado{border-left:1.5px dashed var(--dash);background:rgba(250,204,21,.06)}
+  .antesdepois .rot{font:800 .8125rem Sora,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--txt)}
+  .antesdepois .lado span{font-size:.9rem;max-width:none}
+  .antesdepois .selo{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:max-content;max-width:86%;display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--dash);border-radius:12px;padding:12px 16px}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:38em}
+
+  /* passos: todos com a mesma forma */
+  .passos{margin-top:34px;display:grid;gap:16px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+  .passo > *{min-width:0}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.vigia{background:var(--fill);border-color:var(--fill);color:var(--tinta)}   /* o programa do kit */
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}            /* a IA: outra peça, outra cor */
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+  .ph-passo{aspect-ratio:4/3}
+  .dica{grid-column:1/-1;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px}
+  .dica b{font-family:Sora,sans-serif;font-weight:600}
+
+  /* vídeos: dois curtos, em pé */
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,230px));gap:16px;margin-top:26px}
+  .ph-short{aspect-ratio:9/16;padding:14px}
+
+  /* precisa / não faz */
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .depois{margin-top:18px;color:var(--mut);font-size:.97rem;display:grid;gap:6px}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  /* fecho */
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;gap:34px;padding-top:34px;padding-bottom:48px}
+    .antesdepois{aspect-ratio:16/10}
+    .passo{grid-template-columns:1fr;gap:18px}
+    .ph-passo{aspect-ratio:16/9}
+    .duas{grid-template-columns:1fr}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .nome{margin-bottom:12px;font-size:.875rem}
+    .antesdepois{aspect-ratio:4/3} .antesdepois .selo{top:30%}
+    .lead{margin-top:16px}
+    .cta{margin-top:20px} .cta .btn{flex:1 1 auto}
+    .fatos{margin-top:20px}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .tag{margin-top:0}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .ph-short{padding:10px}
+    .pedido-barra .btn{width:100%}
+  }
+  /* ===== v2 completo: o que voltou ===== */
+  :root{--azul:#3B9EFF}
+  body.light{--azul:#0b63c4}
+  .topo .wrap{flex-wrap:wrap}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut);font-weight:600}
+  .menu a:hover{color:var(--txt)}
+  /* nome forte: VIGIA grande em azul (regra V11 do banner) + o nome do kit */
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .vigia{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(1.1rem,2vw,1.35rem)/1.1 Sora,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{font-size:clamp(2.1rem,4.6vw,3.2rem)}
+  .banner{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .banner img,.largo img,.pub img{display:block;width:100%;height:auto}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+  /* passos sem imagem: uma coluna */
+  .passos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .passo{grid-template-columns:1fr;display:block}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  /* três jeitos */
+  .jeitos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+  .jeito{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
+  .jeito:first-child{border-color:var(--fill)}
+  .jeito .num{font:600 .75rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jeito h3{font-size:1.35rem;font-weight:800}
+  .jeito .bom{font-weight:600}
+  .jeito p{font-size:.97rem}
+  .jeito .origem{margin-top:auto;color:var(--mut);font-size:.88rem}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash);color:var(--txt)}
+  .tabela-wrap{overflow-x:auto;margin-top:22px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;color:var(--mut);white-space:nowrap}
+  /* silêncio / bilhete */
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .mut{color:var(--mut);font-size:.97rem}
+  .partes{margin:12px 0 0;padding-left:1.3em;display:grid;gap:8px}
+  .bloco .lista{margin:8px 0 12px}
+  /* vídeos */
+  .videos{grid-template-columns:repeat(2,minmax(0,260px))}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+  /* prova */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.2rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+  #prova .sub{margin-top:20px;max-width:52em;font-size:.93rem}
+  @media (max-width:900px){
+    .publicos,.jeitos{grid-template-columns:1fr}
+    .passos{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+  }
+  @media (max-width:480px){
+    .numeros{grid-template-columns:1fr}
+    .videos{grid-template-columns:1fr 1fr}
+  }
+  .largo.m{max-width:760px}
+  /* topo: a imagem da direita ocupa a altura do texto, sem flutuar */
+  .hero .wrap{align-items:stretch}
+  .hero-img{display:flex}
+  .hero-img img{width:100%;height:100%;object-fit:cover}
+  .largo.topo-sec{margin:0 0 40px}
+  @media (max-width:900px){ .hero-img img{height:auto;aspect-ratio:3/2} }
+  .diag{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px 10px 6px;position:relative}
+  .diag svg{width:100%;height:auto;display:block}
+  .diag .ctl{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 8px;font:600 .78rem Sora;color:var(--mut)}
+  .diag .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora;cursor:pointer}
+  .diag .ctl button:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+  .nd rect{fill:var(--nd);stroke:var(--line);stroke-width:1.5;transition:fill .35s,stroke .35s}
+  .nd.on rect{fill:var(--ndon);stroke:var(--amb)}
+  .nd.wait rect{stroke:var(--amb);stroke-dasharray:6 5}
+  .nd .t{font:700 15px Sora,sans-serif;fill:var(--txt)}
+  .nd .s{font:400 12.5px Inter,sans-serif;fill:var(--mut)}
+  .lnk{stroke:var(--mut);stroke-width:2;opacity:.45;stroke-dasharray:3 5}
+  .lb{font:600 11.5px Sora,sans-serif;fill:var(--mut)}
+  .ping{font:700 12px Sora,sans-serif;fill:var(--amb)}
+  body.light .ping{fill:#854d0e}
+  .tok{fill:var(--amb)} body.light .tok{fill:#EAB308}
+  .ring{fill:none;stroke:var(--amb);stroke-width:2;opacity:0}
+  .falha{font:600 11.5px Sora,sans-serif;fill:var(--bad)}  /* v2.2: duas imagens à direita no topo (banner ao lado do título, hero ao lado do botão) */
+  :root{--amb:#FACC15;--bad:#F0918A;--nd:#1b1b24;--ndon:#2a2410}
+  body.light{--amb:#a16207;--bad:#A83426;--nd:#ffffff;--ndon:#FEF9C3}
+  .hero .wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:center}
+  .h-top{grid-area:top}.h-bot{grid-area:bot}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+  .h-bot .lead{margin-top:0}
+  /* fluxo do vigia ao lado dos 4 passos */
+  .fluxo{display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;margin-top:30px;align-items:start}
+  .fluxo-diag{position:sticky;top:16px}
+  .fluxo .passos{margin-top:0;grid-template-columns:1fr}
+  .legenda{color:var(--mut);font-size:.85rem;margin-top:8px;text-align:center}
+  .jeito .diag{margin-bottom:6px}
+  .ver-fluxo{font:600 .85rem Sora,sans-serif;text-decoration:none}
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1"}
+    .fluxo{grid-template-columns:1fr}
+    .fluxo-diag{position:static;max-width:380px;margin:0 auto;width:100%}
+  }
+  /* v2.3 */
+  .hero .wrap{align-items:start}
+  .h-top .lead{margin-top:18px}
+  .h-bot{align-self:start}
+  .hero .f1{align-self:start}
+  .hero .f2{align-self:center}
+  .fluxo-baixo{max-width:420px;margin:26px auto 0}
+  .passos{grid-template-columns:1fr !important;max-width:860px}
+  .kicker{font:800 .8rem Sora,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--amb-t);margin-bottom:10px}
+  .kicker-s{font:700 .78rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:10px;text-align:center}
+  .diags3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .questao .sub{margin-top:12px}
+  @media (max-width:900px){
+    .diags3{grid-template-columns:1fr;max-width:420px;margin:0 auto}
+  }
+  /* v2.4: respiro */
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+  .largo.topo-sec{margin:0}
+  #jeitos .jeitos{gap:24px;margin-top:32px}
+  #jeitos .tabela-wrap{margin-top:48px}
+  #jeitos .kicker-s{margin-top:56px !important;margin-bottom:16px}
+  #jeitos .diags3{gap:24px}
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+  /* v2.5 */
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:340px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .origem{color:var(--mut);font-size:.9rem}
+  .jl-txt .analogia{margin-top:4px}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+  @media (max-width:900px){.jeito-l{grid-template-columns:1fr}.jl-diag{max-width:380px;width:100%;margin:0 auto}}
+  /* microdramas-auto: banner no topo, manchete em 3 linhas (02/12/2026) */
+  .hero .f2,.hero .f1{align-self:start}
+  .manchete{font-size:clamp(1.7rem,3.6vw,2.5rem)}
+  .analogia + .frase{margin-top:22px}
+  @media (max-width:900px){ .hero .wrap{grid-template-areas:"top" "f2" "bot" "f1"} }
+  @media (max-width:480px){ .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)} }
+  .arraste{display:none}
+  @media (max-width:640px){ .arraste{display:block;margin:22px 0 -12px;font:700 .95rem Sora,sans-serif;color:var(--amb-t)} .tabela{min-width:540px;font-size:.9rem} }
+</style>
+</head>
+<body>
+
+
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Sections">
+    <a href="#jeitos">2 levels</a><a href="#importantes">Key questions</a><a href="#comecar">In practice</a><a href="#video">Videos</a><a href="#prova">Measured</a>
+  </nav>
+  <span class="lang" aria-label="Language">
+    <a href="../">PT</a>
+    <a class="on" href="./" aria-current="true">EN</a>
+    <a href="../es/">ES</a>
+  </span>
+</div></div>
+
+<!-- ========== TOPO ========== -->
+<header class="hero" id="top"><div class="wrap">
+  <div class="h-top">
+    <h1>
+      <span class="marcao"><span class="vigia">Microdramas</span> <span class="esp">auto, on your VPS</span></span><span class="vh">: </span>
+      <span class="manchete"><span class="l">Install it on a VPS.</span> <span class="l">One episode a day.</span> <span class="l"><em>You approve by phone.</em></span></span>
+    </h1>
+    <p class="lead">This kit installs, on a VPS (a rented computer on the internet, on 24 hours a day), a short-soap-opera studio for your phone. It makes each episode on its own and waits for your "approved" on Telegram.</p>
+  </div>
+  <figure class="f2"><img src="../assets/banner-en.jpg" alt="A soap opera every day: a studio on your VPS writes, generates and assembles, and you approve from your phone" width="1400" height="788"></figure>
+  <div class="h-bot">
+    <div class="cta">
+      <a class="btn" href="#comecar">Copy the request and get started
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+      <a class="btn ghost" href="#jeitos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>See the 2 levels</a>
+    </div>
+    <ul class="fatos">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free and open kit. You paste a request into the AI, you don't program.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>You need a VPS (from ~US$ 5/month), the paid Claude plan, a free Agnes key and a Telegram bot of your own.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Measured on Dec 2, 2026: 32 tests pass, and a real dry run has already written the script for episode 1 (13 scenes, 59 s).</span></li>
+    </ul>
+  </div>
+  <figure class="f1"><img src="../assets/hero.jpg" alt="A short-soap-opera studio working on its own" width="1100" height="734"></figure>
+</div></header>
+
+<main>
+
+<!-- ========== EM UMA FRASE ========== -->
+<section id="resumo"><div class="wrap"><div class="col">
+  <p class="kicker">In one sentence</p>
+  <p class="frase"><strong>You create, on a VPS, a short-soap-opera studio that produces each episode on its own, with Claude Code from your subscription, free images from the Agnes generator and free voices from edge-tts, and only publishes with your "approved".</strong></p>
+  <p class="analogia"><b>What is a VPS?</b> It's a computer you rent in a data center and use over the internet. It stays on day and night, even with yours turned off. It's like renting a commercial office instead of working in your living room: the work keeps going when you leave.</p>
+  <p class="frase" style="margin-top:22px">The kit has four parts:</p>
+  <ul class="tres-j">
+    <li><b>the ideas room</b>: you discuss the series with the chat until you approve the bible (the story, the characters and the rules);</li>
+    <li><b>the automatic part</b>: cast, script, images, voices, selection and assembly, each phase with a test that blocks the next one;</li>
+    <li><b>approving from your phone</b>: watch, approve or leave a note on a scene on Telegram;</li>
+    <li><b>the autopilot with brakes</b>: it publishes, measures and adjusts, and calls you only when something falls outside the normal.</li>
+  </ul>
+  <p class="mut">A microdrama is a soap opera of 1 to 2 minutes per episode, shot vertically for the phone.</p>
+</div></div></section>
+
+<!-- ========== PARA QUEM ========== -->
+<section id="quem"><div class="wrap">
+  <p class="kicker">Who it's for</p>
+  <h2>It's for you if…</h2>
+  <div class="publicos">
+    <article class="pub"><img src="../assets/quem-diario.jpg" alt="Creator in the kitchen in the morning approving an episode on her phone" loading="lazy" width="1100" height="733">
+      <h3>You want to publish every day and don't have the time</h3>
+      <p>You decide the story once. After that, each episode arrives ready on your phone and you spend a few minutes watching and approving.</p>
+      <p class="usa">Uses: <b>the AL4 level</b></p></article>
+    <article class="pub"><img src="../assets/quem-escala.jpg" alt="Man in a home office following a vertical series on three phones" loading="lazy" width="1100" height="733">
+      <h3>Your series already runs and you want to scale</h3>
+      <p>After 10 episodes approved with almost no corrections, the kit publishes, measures the audience and adjusts the course within the rules you wrote.</p>
+      <p class="usa">Uses: <b>the AL5 level</b></p></article>
+    <article class="pub"><img src="../assets/quem-sem-placa.jpg" alt="Person with a laptop in a café while a rented server works on its own" loading="lazy" width="1100" height="733">
+      <h3>You don't have a graphics card</h3>
+      <p>Image and animation come from a cloud service. The VPS only organizes, assembles and stores. Once it's installed, you follow along from your phone.</p>
+      <p class="usa">Uses: <b>the VPS</b></p></article>
+  </div>
+</div></section>
+
+<!-- ========== COMO FUNCIONA ========== -->
+<section id="passos"><div class="wrap">
+  <figure class="largo topo-sec"><img src="../assets/banner-grade-en.jpg" alt="A soap opera every day: ideas room, episode on its own, approve on Telegram, AL4 and AL5, filtered alerts, runs on the VPS" loading="lazy" width="1400" height="788"></figure>
+  <hr class="risco">
+  <p class="kicker">How it works</p>
+  <h2>From an empty VPS to an approved episode, in 5 steps</h2>
+  <p class="sub">The story and the "approved" are yours. The kit does the rest on its own, every hour, at the pace of your "approved".</p>
+  <div class="passos">
+    <article class="passo">
+      <header><span class="n">1</span><h3>The AI installs the studio on the VPS</h3></header>
+      <div class="quem"><span class="tag ia">The AI</span><p>Reads the kit, checks what's missing on the machine and installs only after your yes.</p></div>
+      <div class="quem"><span class="tag">You</span><p>Create the free accounts (Agnes and a Telegram bot) and log in to Claude once.</p></div>
+      <p class="porque"><span>Why</span>The VPS stays on. The studio works even with your computer turned off.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">2</span><h3>You discuss the series with the chat</h3></header>
+      <div class="quem"><span class="tag">You</span><p>Give the theme, the audience and the tone, push back on whatever is weak and approve the bible.</p></div>
+      <div class="quem"><span class="tag ia">The AI</span><p>Proposes the series. A critic (an automatic checker, working from fixed rules) gives a grade and points out what's missing: the secret the audience knows and someone doesn't, the villain, the end-of-episode hooks and the rules that never change.</p></div>
+      <p class="porque"><span>Why</span>Everything afterward reads the bible. The rules that never change are the limit of the automatic part.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">3</span><h3>The kit produces the episode on its own</h3></header>
+      <div class="quem"><span class="tag vigia">The program</span><p>Every hour: cast, script, two versions of each image, voices, selection of the versions and vertical assembly, with subtitles. Each phase has a test that blocks the next one.</p></div>
+      <p class="porque"><span>Why</span>A script with a character who doesn't exist or a secret revealed too early is blocked before a single image is spent.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">4</span><h3>You approve or leave notes from your phone</h3></header>
+      <div class="quem"><span class="tag vigia">The program</span><p>Sends "episode ready" on Telegram and waits. It doesn't make the next one before your yes.</p></div>
+      <div class="quem"><span class="tag">You</span><p>Watch and approve, or leave a note on a scene ("scene 5: darker"). Only the noted scene is redone.</p></div>
+      <p class="porque"><span>Why</span>The series memory only learns what you approved. The next episode builds on that.</p>
+    </article>
+    <article class="passo">
+      <header><span class="n">5</span><h3>It asks to move up a level</h3></header>
+      <div class="quem"><span class="tag vigia">The program</span><p>After 10 approved episodes, 90% of them without notes and no script blocked, it tells you AL5 is now possible.</p></div>
+      <div class="quem"><span class="tag">You</span><p>Turn it on, or keep approving one by one. The choice is yours.</p></div>
+      <p class="porque"><span>Why</span>Publish on its own only after it proves it gets right what you would approve.</p>
+    </article>
+  </div>
+</div></section>
+
+<!-- ========== OS 2 NÍVEIS ========== -->
+<section id="jeitos"><div class="wrap">
+  <p class="kicker">The 2 levels</p>
+  <h2>First it waits for you. Then it only calls on exceptions.</h2>
+  <p class="sub">AL means autonomy level: how much the kit decides without you. The story and the rules are the same at both.</p>
+  <div class="jeitos-l">
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>AL4</span><button type="button" data-btn>Pause</button></div>
+<svg viewBox="0 0 360 450" role="img" aria-label="AL4: the hourly cycle produces the episode phase by phase, sends it on Telegram and stops to wait for your approval; the memory learns only what was approved">
+<line class="lnk" x1="30" y1="76" x2="30" y2="374"/>
+<text class="lb" x="46" y="104">each phase with its own test</text>
+<text class="falha" x="46" y="210">won't go past the episode waiting for you</text>
+<g class="nd" data-dwell="900" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · The cycle wakes up</text><text class="s" x="16" y="43">every hour, on the VPS</text></g>
+<g class="nd wait" data-dwell="3400" data-checks="script ✓|images ✓|voices ✓|assembly ✓" data-pref="phase:" transform="translate(30,124)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · Produces the episode</text><text class="s" x="16" y="43">cast → script → generation → selection</text></g>
+<g class="nd wait" data-dwell="3000" data-checks="waiting for you|approved ✓" data-pref="Telegram:" transform="translate(30,240)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · Episode ready</text><text class="s" x="16" y="43">you approve or note a scene</text></g>
+<g class="nd" data-dwell="1400" transform="translate(30,346)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · The series learns</text><text class="s" x="16" y="43">the memory keeps only what was approved</text></g>
+<text class="ping" x="180" y="436" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Level 1 · the default</p>
+      <h3>AL4: automatic until your "approved"</h3>
+      <p class="bom">To start any series.</p>
+      <p>The kit does everything, but stops at the end and waits for you. If the episode sits there, it reminds you after 24 hours and doesn't produce the next one. If three cycles in a row fail, the series pauses and you get an alert. You are the one who publishes.</p>
+      <p class="analogia"><b>Like in everyday life:</b> it's the new employee. They do the whole job, but show it to the owner before handing it to the customer.</p>
+      <ul class="chips"><li>you approve each episode</li><li>note a scene, redo only that one</li><li>pauses after 3 failures in a row</li></ul>
+      <p class="origem">It comes from the studio mode of <a href="https://github.com/inematds/motor-microdramas" target="_blank" rel="noopener">motor-microdramas</a>, where you choose everything by hand.</p>
+      </div>
+    </article>
+    <article class="jeito-l">
+      <div class="jl-diag">
+<div class="diag" data-diag>
+<div class="ctl"><span data-rot>AL5</span><button type="button" data-btn>Pause</button></div>
+<svg viewBox="0 0 360 450" role="img" aria-label="AL5: the critic checks that everything passed, the kit publishes, measures the audience at 24 hours, alerts if it drops and the director adjusts the following episode within the rules">
+<line class="lnk" x1="30" y1="76" x2="30" y2="374"/>
+<text class="falha" x="46" y="104">any doubt? it goes back to you</text>
+<text class="lb" x="46" y="210">audience measured at 24 h</text>
+<text class="lb" x="46" y="322">never touches the series rules</text>
+<g class="nd" data-dwell="900" transform="translate(30,20)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">1 · Did everything pass?</text><text class="s" x="16" y="43">all phases and no doubts</text></g>
+<g class="nd wait" data-dwell="3000" data-checks="daily cap ok|published ✓" data-pref="AL5:" transform="translate(30,124)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">2 · Publishes on its own</text><text class="s" x="16" y="43">through the command you configured</text></g>
+<g class="nd wait" data-dwell="3000" data-checks="retention measured|dropped? alert ✓" data-pref="24 h:" transform="translate(30,240)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">3 · Measures the audience</text><text class="s" x="16" y="43">how much they watched and what they said</text></g>
+<g class="nd" data-dwell="1400" transform="translate(30,346)"><rect width="300" height="56" rx="12"/><text class="t" x="16" y="24">4 · Adjusts episode +2</text><text class="s" x="16" y="43">the season director, with a filter</text></g>
+<text class="ping" x="180" y="436" text-anchor="middle" data-ping></text>
+<circle class="ring" r="20"/><circle class="tok" r="9"/>
+</svg>
+</div>
+      </div>
+      <div class="jl-txt">
+      <p class="num">Level 2 · after the promotion</p>
+      <h3>AL5: publishes, measures and adjusts</h3>
+      <p class="bom">For the series that has already proven it gets things right.</p>
+      <p>The kit only approves on its own when every phase passed on the first try and the critic had no doubt about any scene. Otherwise, the episode goes back to you. After publishing, it measures the audience at 24 hours and a "season director" adjusts the episode two ahead (the next one may already be ready).</p>
+      <p class="analogia"><b>Like in everyday life:</b> it's the trusted manager. They run the day to day and only call the owner when something falls outside the normal.</p>
+      <ul class="chips"><li>turns on after 10 episodes, 90% without notes</li><li>alert if the audience drops 25%</li><li>daily summary at 8 am</li></ul>
+      <p class="origem">Publishing uses your own upload program: the AI writes the command for your channel together with you.</p>
+      </div>
+    </article>
+  </div>
+
+  <p class="arraste">Drag the table sideways →</p>
+  <div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th></th><th>AL3 (the manual mode, outside this kit)</th><th>AL4 (default)</th><th>AL5 (after the promotion)</th></tr></thead>
+    <tbody>
+      <tr><th>Who picks the versions</th><td>you</td><td>the critic</td><td>the critic</td></tr>
+      <tr><th>Who approves</th><td>you</td><td>you, a few minutes per episode</td><td>the critic, if everything passed</td></tr>
+      <tr><th>Who publishes</th><td>you</td><td>you</td><td>the kit</td></tr>
+      <tr><th>Who decides the direction</th><td>you</td><td>you</td><td>the kit, within the bible</td></tr>
+      <tr><th>Where it lives</th><td><a href="https://github.com/inematds/motor-microdramas" target="_blank" rel="noopener">motor-microdramas</a></td><td>this kit</td><td>this kit</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div></section>
+
+<!-- ========== QUESTÕES IMPORTANTES ========== -->
+<section id="importantes"><div class="wrap">
+  <p class="kicker">Key questions</p>
+  <h2>Two questions before leaving the studio on its own</h2>
+  <div class="questao" id="publicar">
+  <h3 class="q-tit"><span>1</span>What if it publishes something I wouldn't approve?</h3>
+  <p class="sub">At AL4 that doesn't happen: you are the one who publishes. At AL5, the kit has brakes before and after publishing, and the alerts arrive filtered so they don't turn into noise.</p>
+  <figure class="largo m"><img src="../assets/q-publicar.jpg" alt="A robot director holds up a stop sign in front of an episode, with the phone waiting for approval" loading="lazy" width="1100" height="733"></figure>
+  <div class="duas">
+    <div class="bloco">
+      <h3>The brakes</h3>
+      <ul class="lista sim">
+        <li><div><strong>Before publishing</strong><span>every phase on the first try, no scene with doubt and the daily episode limit. If one is missing, it goes back to you.</span></div></li>
+        <li><div><strong>If the platform refuses it</strong><span>the series pauses and you get an alert.</span></div></li>
+        <li><div><strong>The season director</strong><span>only adjusts 4 things (a character's screen time, type of hook, pacing, opening), at most 2 per episode. It never touches the series rules, doesn't reveal the secret, doesn't swap the protagonist and doesn't kill anyone.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>The alerts, filtered</h3>
+      <ul class="lista sim">
+        <li><div><strong>Urgent comes through right away</strong><span>a 25% audience drop, a refused publication or a paused series break the silence.</span></div></li>
+        <li><div><strong>The rest waits</strong><span>between 11 pm and 7 am it goes into the summary; the same message within 12 h is discarded; at most 5 alerts a day.</span></div></li>
+        <li><div><strong>Summary at 8 am</strong><span>everything the filters held back, in a single message.</span></div></li>
+      </ul>
+    </div>
+  </div>
+  <p class="analogia"><b>Like in everyday life:</b> the home alarm. It sounds right away if someone breaks down the door; the electricity bill comes once a month.</p>
+  </div>
+
+  <div class="questao" id="custo">
+  <h3 class="q-tit"><span>2</span>How much does it cost per episode, and which style do I choose?</h3>
+  <p class="sub">The style lives in the bible and changes only the movement of the scenes without dialogue. The story, the voices, the subtitles and the assembly are the same in all three.</p>
+  <figure class="largo m"><img src="../assets/q-estilos.jpg" alt="The same soap-opera scene on three phones: illustrated, animated and realistic" loading="lazy" width="1100" height="733"></figure>
+  <p class="arraste">Drag the table sideways →</p>
+  <div class="tabela-wrap">
+  <table class="tabela">
+    <thead><tr><th></th><th>Illustrated</th><th>Animated</th><th>Realistic</th></tr></thead>
+    <tbody>
+      <tr><th>Look</th><td>soap-opera illustration, clean line</td><td>stylized animation, exaggerated expression</td><td>cinema photography</td></tr>
+      <tr><th>Scenes without dialogue</th><td>the camera moves over the image</td><td>free Agnes animation</td><td>Kling clip, a paid video generator</td></tr>
+      <tr><th>Cost per episode</th><td>zero</td><td>zero</td><td>~30 credits per 5 s clip, 1 to 3 clips</td></tr>
+      <tr><th>When to use</th><td>starting out and publishing every day</td><td>reactions and scares with movement</td><td>when the return pays for it</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="duas">
+    <div class="bloco">
+      <h3>Kling comes turned off</h3>
+      <p>The daily credit limit comes set to zero. Realistic only spends after you raise that number. With no credits, the scene stays with the moving camera and the daily summary lets you know.</p>
+    </div>
+    <div class="bloco">
+      <h3>Why dialogue never becomes video</h3>
+      <p>The voice goes in afterward. A mouth animated by AI doesn't follow the voice, and the error shows right away. Lip-syncing needs a huge graphics card, out of reach of a VPS.</p>
+      <p class="medido">Measured here: the lip-sync model used 111 GB of memory.</p>
+    </div>
+  </div>
+  <p class="analogia"><b>Like in everyday life:</b> the same recipe served on a plain plate, on a decorated plate or at the restaurant. The presentation and the price change, not the dish.</p>
+  </div>
+</div></section>
+
+<!-- ========== ANTES DE INSTALAR ========== -->
+<section id="precisa"><div class="wrap">
+  <p class="kicker">Before installing</p>
+  <h2>What you need to have, and what the kit doesn't promise</h2>
+  <div class="duas">
+    <div class="bloco">
+      <h3>You need</h3>
+      <ul class="lista sim">
+        <li><div><strong>A Linux VPS.</strong><span>2 processors and 4 GB of memory are enough; the kit doesn't use a graphics card. From ~US$ 5 a month. Or your own Linux computer, left on.</span></div></li>
+        <li><div><strong>Claude Code.</strong><span>It comes with the paid Claude plan. It's the AI that writes, critiques and directs; the kit uses your subscription, never a pay-per-use key.</span></div></li>
+        <li><div><strong>Two free accounts.</strong><span>The Agnes key, the image generator, and a Telegram bot of your own. The AI shows you where to create each one.</span></div></li>
+        <li><div><strong>A series idea.</strong><span>Theme, audience and tone. The ideas room asks about the rest.</span></div></li>
+      </ul>
+    </div>
+    <div class="bloco">
+      <h3>The kit doesn't promise</h3>
+      <ul class="lista">
+        <li><div><strong>That it has been tested end to end.</strong><span>The tests and a real dry run through the script passed. A full episode with the real services and an installation on a fresh VPS have not yet been done by us.</span></div></li>
+        <li><div><strong>Audience.</strong><span>It measures and adjusts, but the story is what holds the audience.</span></div></li>
+        <li><div><strong>Mouth synced to the voice.</strong><span>Dialogue lines get a still image and a moving camera.</span></div></li>
+        <li><div><strong>Publishing to any platform on its own.</strong><span>At AL5, sending uses a program of yours, which the AI helps you write.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- ========== NA PRÁTICA ========== -->
+<section id="comecar"><div class="wrap"><div class="col">
+  <p class="kicker">In practice</p>
+  <h2>To get started, paste this request into your AI</h2>
+  <div class="bloco" id="vps">
+    <h3>Don't have a VPS yet? Start here</h3>
+    <ol class="partes">
+      <li><b>Rent one.</b> With any VPS provider, choose Ubuntu 24.04 with 2 processors and 4 GB of memory (from ~US$ 5/month).</li>
+      <li><b>Log in through the browser.</b> The provider's dashboard has a console button, which opens a black screen where you type.</li>
+      <li><b>Install Claude Code.</b> The <a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noopener">official installation page</a> gives you one line to paste into that screen; then type <i>claude</i>: it shows a link to open on your phone or computer and a code to paste back into the black screen.</li>
+    </ol>
+    <p class="mut" style="margin-top:12px">Stuck on a step? Open Claude in the browser, tell it which provider you chose and ask it to guide you, screen by screen. You can also use a Linux computer of your own that stays on.</p>
+  </div>
+  <ol class="tres">
+    <li><p>Open <a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">Claude Code</a> on your VPS (or on your Linux computer).</p></li>
+    <li><p>Paste the request. The AI checks the machine and tells you, in plain language, what's missing to install and which accounts to create.</p></li>
+    <li><p>Say yes to whatever makes sense. Then the AI opens the ideas room for your first series with you.</p></li>
+  </ol>
+  <div class="pedido">
+    <div class="pedido-barra">
+      <p>The text is for the AI. You don't need to understand it, just copy it.</p>
+      <button class="btn" id="copiar" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span id="copiarTxt">Copy the request</span></button>
+    </div>
+<pre id="pedidoTxt">Read the repository https://github.com/inematds/microdramas-auto (README, VPS.md, ESTILOS.md and PLAYBOOK.md). Clone the kit onto this machine, run `python3 microauto.py checar` and tell me in plain language what's missing to install and which accounts I need to create. Don't install anything or create any account before my yes. With my yes, follow VPS.md up to step 5 and then open the ideas room with me (PLAYBOOK, phase F2) for my first series.</pre>
+  </div>
+  <span class="vh" id="aviso" role="status" aria-live="polite"></span>
+  <div class="cartoes3">
+    <div class="bloco"><h3>Just want to understand, without installing?</h3><p class="mut">The two animated levels above and the tables are the whole explanation. There is no online version: the studio runs on your VPS.</p></div>
+    <div class="bloco"><h3>Where do I download it?</h3><p class="mut">There is no installer to download: the AI copies the kit onto the VPS through the request above. Repository: <a href="https://github.com/inematds/microdramas-auto" target="_blank" rel="noopener">github.com/inematds/microdramas-auto</a>.</p></div>
+    <div class="bloco"><h3>Is it technical?</h3><p class="mut">The commands, the VPS steps, the alerts and the tests are in the <a href="https://github.com/inematds/microdramas-auto#readme" target="_blank" rel="noopener">README</a>. To build each phase from scratch, the <a href="https://github.com/inematds/microdramas-auto/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">playbook</a>.</p></div>
+  </div>
+</div></div></section>
+
+<!-- ========== VÍDEOS ========== -->
+<section id="video"><div class="wrap">
+  <p class="kicker">Videos</p>
+  <h2>Prefer to watch? Episodes made by the sister kits</h2>
+  <p class="sub">microdramas-auto uses the same pieces. The video explaining this kit will be added here once it's published.</p>
+  <!-- VIDEO: entra o explicavideo do projeto quando publicado -->
+  <div class="videos">
+    <figure class="short"><a href="https://inematds.github.io/motor-microdramas/guia/" target="_blank" rel="noopener"><img src="https://inematds.github.io/estudio-drama-local/guia/assets/fichas.jpg" alt="Character sheets from the pilot O Patriarca Pisca" loading="lazy"><span class="play" aria-hidden="true">▶</span></a><figcaption>Made with motor-microdramas: the 8-minute pilot</figcaption></figure>
+    <figure class="short"><a href="https://inematds.github.io/microdrama-diario/guia/" target="_blank" rel="noopener"><img src="https://inematds.github.io/microdrama-diario/guia/assets/ep-padaria.jpg" alt="Sample episode A herdeira da padaria" loading="lazy"><span class="play" aria-hidden="true">▶</span></a><figcaption>Made with microdrama-diario: sample episodes</figcaption></figure>
+  </div>
+</div></section>
+
+<!-- ========== MEDIDO ========== -->
+<section id="prova"><div class="wrap">
+  <p class="kicker">Measured</p>
+  <h2>What we've measured, and what we haven't yet</h2>
+  <div class="numeros">
+    <div class="numero"><b>32 of 32</b><span>tests pass with no network, no graphics card and no credits: the phases, the checker, the critic, AL4, AL5, the alerts, Telegram and a real assembly (Dec 2, 2026).</span></div>
+    <div class="numero"><b>13 scenes</b><span>and 59 s in the script for episode 1 of the real dry run: ideas room, bible, cast and script by Claude Code, approved by the script checker (Dec 2, 2026).</span></div>
+    <div class="numero"><b>~30</b><span>Kling credits per 5 s clip at 720p, no sound, measured on Nov 30, 2026. Realistic style only.</span></div>
+    <div class="numero"><b>18 s</b><span>is how long an 8-word line lasted when the voice rambled. That's why the kit redoes any line that's too long for its text.</span></div>
+  </div>
+  <p class="sub">Not yet run by us: a full episode with the real services and an installation on a fresh VPS. When we run it, the result goes here and in the README.</p>
+</div></section>
+
+<!-- ========== PERGUNTAS ========== -->
+<section id="perguntas"><div class="wrap"><div class="col">
+  <p class="kicker">Questions</p>
+  <h2>Questions before you start</h2>
+  <div class="faq">
+    <details><summary>Do I need to program?</summary><p>No. You paste the request and the AI installs. You write the story in the ideas room and approve from your phone.</p></details>
+    <details><summary>Does it cost anything?</summary><p>The kit is free and open. You pay for the VPS (from ~US$ 5/month) and the Claude plan. In the illustrated and animated styles there is no cost per episode; in realistic, Kling spends credits, always within the limit you set.</p></details>
+    <details><summary>Does my computer need to stay on?</summary><p>No. The VPS is the one that stays on. You only need your phone with Telegram to approve.</p></details>
+    <details><summary>What if I disappear for a week?</summary><p>At AL4, the kit stops at the episode waiting for you, reminds you after 24 hours and publishes nothing. Nothing piles up.</p></details>
+    <details><summary>Can I run it on my computer instead of the VPS?</summary><p>You can, on a Linux computer that stays on. The VPS is for when you don't want to leave your own machine running.</p></details>
+    <details><summary>Where do I publish the series?</summary><p>The kit <a href="https://inematds.github.io/drama-ia-onde-publicar/guia/" target="_blank" rel="noopener">Where to publish my AI drama</a> lists 26 places with the official source.</p></details>
+  </div>
+</div></div></section>
+
+<!-- ========== FECHO ========== -->
+<section class="fecho"><div class="wrap">
+  <h2>And you: what soap opera would you publish every day if the studio worked overnight?</h2>
+  <p>Come tell us and see other free kits on <a href="https://inema.club" target="_blank" rel="noopener">inema.club</a>, straight on the internet.</p>
+  <div class="cta"><a class="btn" href="#comecar">Go to the request</a></div>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Footer">
+    <span>microdramas-auto · INEMA kit</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/microdramas-auto" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Light theme</button>
+</div></footer><script>
+(function(){
+  /* tema: sai do topo e vai para o rodapé */
+  var K='microdramas-auto-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? 'Dark theme' : 'Light theme'; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  /* copiar o pedido: cópia direta primeiro (funciona com a página aberta como arquivo), depois a área de transferência */
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent='Copied'; av.textContent='Request copied.'; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent='Select the text and copy'; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);   /* se o navegador não responder, deixa o texto selecionado */
+    }else{ falhou(); }
+  });
+})();
+</script>
+<script>
+/* Diagramas: um único loop rAF, pausado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var MOVE=650, PAUSA_FIM=1600;
+  var LBL={pausar:'Pause',repetir:'Replay'};
+  var diags=[].slice.call(document.querySelectorAll('[data-diag]')).map(function(el){
+    var svg=el.querySelector('svg'),nds=[].slice.call(svg.querySelectorAll('.nd')),tok=svg.querySelector('.tok'),ring=svg.querySelector('.ring'),ping=svg.querySelector('[data-ping]'),btn=el.querySelector('[data-btn]');
+    var pts=nds.map(function(n){var m=/translate\(([\d.]+),([\d.]+)\)/.exec(n.getAttribute('transform'));return{x:+m[1],y:+m[2]+28,dw:+(n.getAttribute('data-dwell')||900),ck:(n.getAttribute('data-checks')||'').split('|').filter(Boolean),pref:n.getAttribute('data-pref')||''}});
+    var tl=[],acc=0;pts.forEach(function(p,i){if(i>0){tl.push({k:'m',a:i-1,b:i,t0:acc,t1:acc+MOVE});acc+=MOVE}tl.push({k:'d',i:i,t0:acc,t1:acc+p.dw});acc+=p.dw});
+    var d={el:el,nds:nds,tok:tok,ring:ring,ping:ping,btn:btn,pts:pts,tl:tl,total:acc+PAUSA_FIM,t:0,vis:false,play:!reduz,fim:false};
+    btn.onclick=function(){if(d.fim||reduz){d.t=0;d.fim=false;d.play=true}else d.play=!d.play;btn.textContent=d.play?LBL.pausar:LBL.repetir;if(reduz&&d.play)reduzFinal(d,true);kick()};
+    if(reduz){btn.textContent=LBL.repetir;reduzFinal(d)}else desenha(d,0);
+    return d});
+  function reduzFinal(d,toca){if(toca){d.play=true;return}var p=d.pts[d.pts.length-1];d.nds.forEach(function(n){n.classList.add('on')});d.tok.setAttribute('cx',p.x);d.tok.setAttribute('cy',p.y);d.ping.textContent='';d.play=false}
+  function ease(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
+  function desenha(d,t){
+    var seg=null;for(var i=0;i<d.tl.length;i++){if(t>=d.tl[i].t0&&t<d.tl[i].t1){seg=d.tl[i];break}}
+    var x,y,ativo,txt='',anel=0;
+    if(!seg){var p=d.pts[d.pts.length-1];x=p.x;y=p.y;ativo=d.pts.length-1}
+    else if(seg.k==='m'){var a=d.pts[seg.a],b=d.pts[seg.b],f=ease((t-seg.t0)/(seg.t1-seg.t0));x=a.x;y=a.y+(b.y-a.y)*f;ativo=seg.a}
+    else{var q=d.pts[seg.i];x=q.x;y=q.y;ativo=seg.i;if(q.ck.length){var fr=(t-seg.t0)/(seg.t1-seg.t0),k=Math.min(q.ck.length-1,Math.floor(fr*q.ck.length));txt=q.pref+' '+q.ck[k];anel=(fr*q.ck.length)%1}}
+    d.nds.forEach(function(n,j){n.classList.toggle('on',j<=ativo)});
+    d.tok.setAttribute('cx',x);d.tok.setAttribute('cy',y);
+    d.ring.setAttribute('cx',x);d.ring.setAttribute('cy',y);d.ring.setAttribute('r',10+anel*22);d.ring.style.opacity=anel?(1-anel)*.8:0;
+    d.ping.textContent=txt;
+  }
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){diags.forEach(function(d){if(d.el===e.target)d.vis=e.isIntersecting})});kick()},{threshold:.15}):null;
+  diags.forEach(function(d){if(io)io.observe(d.el);else d.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&diags.some(function(d){return d.vis&&d.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult);ult=now;var algum=false;
+    diags.forEach(function(d){if(!d.vis||!d.play)return;algum=true;d.t+=dt;if(d.t>=d.total){d.t=0}desenha(d,d.t)});
+    if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,15 @@
 # microdramas-auto
 
+[![microdramas-auto: novela todo dia na sua VPS](guia/assets/banner.jpg)](https://inematds.github.io/microdramas-auto/guia/)
+
+**🇧🇷 [Português](README.md) · 🇺🇸 [English](README.en.md) · 🇪🇸 [Español](README.es.md)**
+
+## 📖 Guia de uso
+
+Guia completo (landing + como começar, sem programar): **https://inematds.github.io/microdramas-auto/guia/**
+
+Construir cada fase do zero: [PLAYBOOK.md](PLAYBOOK.md).
+
 ## O que é
 
 Você quer publicar uma novela curta para o celular **todo dia**, mas não tem tempo de produzir cada
@@ -83,6 +93,8 @@ Python 3.10+ (só biblioteca padrão no núcleo), ffmpeg, edge-tts, Claude Code.
 python3 -m pytest tests -q        # 32 testes: fases, verificador, crítico, AL4, AL5, alertas, Telegram,
                                   # e câmera + montagem com o ffmpeg de verdade. Sem rede, sem placa, sem crédito.
 ```
+
+**Ensaio real (02/12/2026):** sala de ideias, bíblia, elenco e roteiro do episódio 1 pelo Claude Code de verdade → 13 planos, 59 s, aprovado pelo verificador de roteiro.
 
 Os testes trocam a LLM, a imagem, a voz, a publicação, a medição e o Telegram por falsos. **Ainda não
 rodado por nós:** um episódio inteiro com os serviços de verdade e a instalação numa VPS nova.
