@@ -81,13 +81,13 @@ Legend: 🧠 you · 💬 you + chat · ⚙️ the kit on its own (timer) · 📱
 Python 3.10+ (standard library only in the core), ffmpeg, edge-tts, Claude Code. Linux.
 
 ```bash
-python3 -m pytest tests -q        # 32 testes: fases, verificador, crítico, AL4, AL5, alertas, Telegram,
+python3 -m pytest tests -q        # 35 testes: fases, verificador, crítico, AL4, AL5, alertas, Telegram,
                                   # e câmera + montagem com o ffmpeg de verdade. Sem rede, sem placa, sem crédito.
 ```
 
-**Real run (12/02/2026):** ideas room, bible, cast and script of episode 1 through the real Claude Code → 13 shots, 59 s, approved by the script verifier.
+**Real run (Dec 3, 2026):** a full episode in the animated style, from the ideas room to the final cut, with Claude Code, Agnes and edge-tts → 13 shots, 86 s, 26 images, 3 animated clips, 0 credits. Generation in 14 min, selection in 2 and a half minutes, assembly in 47 s (on a machine stronger than a typical VPS). The critic left 3 shots for human review. Limits seen: one flashback scene showed the character at her current age and two scenes inherited the plain background of the portrait.
 
-The tests swap the LLM, the image, the voice, the publishing, the measurement and Telegram for fakes. **Not yet run by us:** a whole episode with the real services and the installation on a fresh VPS.
+The tests replace the LLM, image, voice, publishing, measurement and Telegram with fakes. The installation ran on an Ubuntu 24.04 VPS already in use, as root, in 1 min 34 s (Dec 3, 2026). Not yet run by us: the end-to-end automatic cycle with real approval through Telegram (the episode was produced phase by phase, by hand), an episode generated inside the VPS, the installation on a brand-new VPS with a regular user, and the timers running for days.
 
 ## Origin
 

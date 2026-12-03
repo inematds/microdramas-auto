@@ -90,14 +90,13 @@ Leyenda: 🧠 tú · 💬 tú + chat · ⚙️ el kit solo (timer) · 📱 tú p
 Python 3.10+ (solo biblioteca estándar en el núcleo), ffmpeg, edge-tts, Claude Code. Linux.
 
 ```bash
-python3 -m pytest tests -q        # 32 testes: fases, verificador, crítico, AL4, AL5, alertas, Telegram,
+python3 -m pytest tests -q        # 35 testes: fases, verificador, crítico, AL4, AL5, alertas, Telegram,
                                   # e câmera + montagem com o ffmpeg de verdade. Sem rede, sem placa, sem crédito.
 ```
 
-**Ensayo real (02/12/2026):** sala de ideas, biblia, reparto y guion del episodio 1 con Claude Code de verdad → 13 planos, 59 s, aprobado por el verificador de guion.
+**Ensayo real (03/12/2026):** un episodio completo en el estilo animado, de la sala de ideas al montaje, con Claude Code, Agnes y edge-tts → 13 planos, 86 s, 26 imágenes, 3 clips animados, 0 créditos. Generación en 14 min, selección en 2 minutos y medio, montaje en 47 s (en una máquina más potente que un VPS común). El crítico dejó 3 planos para revisión humana. Límites observados: una escena del pasado mostró al personaje con la edad actual y dos escenas heredaron el fondo liso del retrato.
 
-Las pruebas reemplazan la LLM, la imagen, la voz, la publicación, la medición y Telegram por falsos. **Aún no
-ejecutado por nosotros:** un episodio completo con los servicios reales y la instalación en una VPS nueva.
+Las pruebas reemplazan el LLM, la imagen, la voz, la publicación, la medición y Telegram por simulaciones. La instalación corrió en un VPS Ubuntu 24.04 ya en uso, como root, en 1 min 34 s (03/12/2026). Aún no probado por nosotros: el ciclo automático de punta a punta con la aprobación real por Telegram (el episodio salió fase por fase, a mano), un episodio generado dentro del VPS, la instalación en un VPS nuevo con usuario común y los temporizadores encendidos durante días.
 
 ## Origen
 
