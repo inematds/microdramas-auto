@@ -7,10 +7,12 @@ cd "$(dirname "$0")/.."
 KIT="$(pwd)"
 
 echo "== 1/5 pacotes do sistema (ffmpeg, python, node)"
-sudo apt-get update -qq
-sudo apt-get install -y -qq ffmpeg python3 python3-venv python3-pip git curl fonts-dejavu-core
+# --no-upgrade e NEEDRESTART_SUSPEND: não mexe no que já está instalado nem reinicia serviço seu (docker, por exemplo)
+APT="sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 apt-get"
+$APT update -qq
+$APT install -y -qq --no-upgrade ffmpeg python3 python3-venv python3-pip git curl fonts-dejavu-core
 if ! command -v node >/dev/null || [ "$(node -v | cut -c2- | cut -d. -f1)" -lt 18 ]; then
-  curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-get install -y -qq nodejs
+  curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && $APT install -y -qq nodejs
 fi
 
 echo "== 2/5 ambiente Python do kit (.venv) com edge-tts e pytest"
@@ -20,7 +22,10 @@ mkdir -p "$HOME/.local/bin"
 ln -sf "$KIT/.venv/bin/edge-tts" "$HOME/.local/bin/edge-tts"
 
 echo "== 3/5 Claude Code (a LLM, pela sua assinatura) e, se quiser o estilo realista, a CLI do Kling"
-command -v claude >/dev/null || npm install -g @anthropic-ai/claude-code
+if ! command -v claude >/dev/null; then
+  if [ -w "$(npm prefix -g)/lib" ]; then npm install -g @anthropic-ai/claude-code
+  else sudo npm install -g @anthropic-ai/claude-code; fi      # node do sistema: a pasta global é do root
+fi
 echo "   depois rode:  claude   e faça o login (uma vez). Kling: veja VPS.md."
 
 echo "== 4/5 .env e testes"
